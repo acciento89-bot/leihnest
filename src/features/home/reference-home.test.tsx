@@ -6,13 +6,14 @@ import EnglishHome from "@/app/en/page";
 describe("the approved homepage reference", () => {
   it("uses the reference headline and the scoped homepage root", () => {
     const html = renderToStaticMarkup(<Home />);
-    expect(html).toContain("Gute Dinge.");
-    expect(html).toContain("Teilt man.");
+    expect(html).toContain("Euer Bestand.");
+    expect(html).toContain("Euer LeihNest.");
     expect(html).toContain('class="lh-home"');
   });
-  it("uses the landing reference scenery, not the login photograph", () => {
+  it("uses product imagery, not the old landing scenery or login photograph", () => {
     const html = renderToStaticMarkup(<Home />);
-    expect(html).toContain("/images/leihnest-home/reference-scene.webp");
+    expect(html).toContain("/images/leihnest-home/pavilion.webp");
+    expect(html).not.toContain("reference-scene.webp");
     expect(html).not.toContain("garden-scene.webp");
     expect(html).not.toContain("nest-chalkboard");
   });
@@ -31,8 +32,8 @@ describe("the approved homepage reference", () => {
   });
   it("keeps English navigation and all three reference feature panels", () => {
     const html = renderToStaticMarkup(<EnglishHome />);
-    expect(html).toContain("Good things.");
-    expect(html).toContain("Better shared.");
+    expect(html).toContain("Your collection.");
+    expect(html).toContain("Your LeihNest.");
     expect(html).toContain('/login?lang=en');
     expect(html).toContain('id="funktionen"');
     expect(html).toContain('id="ablauf"');

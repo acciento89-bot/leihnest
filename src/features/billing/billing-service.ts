@@ -1,3 +1,7 @@
+import { randomUUID } from "node:crypto";
+import { canonicalRecipient,checkoutConsentSnapshot } from "@/features/consumer-rights/hardening";
+import type { z } from "zod";
+import type { checkoutConsentSchema } from "@/features/consumer-rights/hardening";
 import { db } from "@/lib/db";
 import { canManageBilling, type GroupRole } from "@/features/groups/permissions";
 import type { PlanInterval } from "./billing-types";
@@ -28,8 +32,10 @@ async function ownerContext(groupId:string,userId:string){
   return membership;
 }
 
-export async function createCheckout(groupId:string,userId:string,interval:PlanInterval){
+export async function createCheckout(groupId:string,userId:string,interval:PlanInterval,consent:z.infer<typeof checkoutConsentSchema>){
   const context=await ownerContext(groupId,userId);
+  const email=canonicalRecipient(context.user.email), snapshot=checkoutConsentSnapshot(consent,interval), termsVersion=process.env.LEGAL_TERMS_VERSION!;
+  if(consent.termsVersion!==termsVersion)throw new Error("CONTRACT_TERMS_UNAVAILABLE");
   const stripe=getStripe();
   const price=resolvePriceId(interval);
   let createdCustomer:string|undefined;
@@ -44,7 +50,8 @@ export async function createCheckout(groupId:string,userId:string,interval:PlanI
 
       if(current && canReuseCheckout(current,price)){
         const existing=await stripe.checkout.sessions.retrieve(current.stripeCheckoutSessionId!);
-        if(existing.status==="open" && existing.url)return existing.url;
+        const priorConsent=await tx.checkoutConsent.findUnique({where:{stripeSessionId:existing.id}});
+        if(existing.status==="open" && existing.url&&priorConsent?.userId===userId&&priorConsent.snapshot===snapshot&&priorConsent.email===email)return existing.url;
         if(existing.status==="complete")throw new Error("CHECKOUT_PENDING");
       }
 
@@ -69,19 +76,22 @@ export async function createCheckout(groupId:string,userId:string,interval:PlanI
         createdCustomer=customer.id;
       }
 
+      const consentId=randomUUID();
+      await tx.checkoutConsent.create({data:{id:consentId,groupId,userId,email,locale:consent.locale,interval,termsVersion,snapshot}});
       const session=await stripe.checkout.sessions.create({
         mode:"subscription",
         customer:customerId,
         line_items:[{price,quantity:1}],
         client_reference_id:groupId,
-        metadata:{service:"leihnest",groupId},
-        subscription_data:{metadata:{service:"leihnest",groupId}},
+        metadata:{service:"leihnest",groupId,consumerConsentId:consentId},
+        subscription_data:{metadata:{service:"leihnest",groupId,consumerConsentId:consentId}},
         success_url:`${publicUrl()}/app/settings?billing=confirming`,
         cancel_url:`${publicUrl()}/app/settings?billing=cancelled`,
         allow_promotion_codes:false,
       });
       if(!session.url)throw new Error("STRIPE_SESSION_URL_MISSING");
       createdSession=session.id;
+      await tx.checkoutConsent.update({where:{id:consentId},data:{stripeSessionId:session.id}});
       const expiresAt=new Date(session.expires_at*1000);
 
       if(current){
@@ -91,7 +101,7 @@ export async function createCheckout(groupId:string,userId:string,interval:PlanI
           interval:interval==="month"?"MONTH":"YEAR",
           status:"checkout_pending",
           stripeCheckoutSessionId:session.id,
-          stripeCheckoutExpiresAt:expiresAt,
+          stripeCheckoutExpiresAt:expiresAt,consumerConsentId:consentId,consumerMailConfirmedAt:null,
         }});
       }else{
         await tx.groupSubscription.create({data:{
@@ -101,7 +111,7 @@ export async function createCheckout(groupId:string,userId:string,interval:PlanI
           interval:interval==="month"?"MONTH":"YEAR",
           status:"checkout_pending",
           stripeCheckoutSessionId:session.id,
-          stripeCheckoutExpiresAt:expiresAt,
+          stripeCheckoutExpiresAt:expiresAt,consumerConsentId:consentId,consumerMailConfirmedAt:null,
         }});
       }
       return session.url;

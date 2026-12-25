@@ -11,31 +11,45 @@
     "test": "vitest run",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
-    "db:dev": "prisma migrate dev"
+    "db:dev": "prisma migrate dev",
+    "legal:queue": "node scripts/consumer-rights-queue.mjs"
   },
   "dependencies": {
-    "@prisma/adapter-pg": "^7.10.0",
-    "@prisma/client": "^7.10.0",
-    "better-auth": "^1.6.0",
-    "next": "^16.3.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "better-auth": "1.7.16",
+    "next": "16.4.5",
+    "nodemailer": "^11.2.0",
     "pg": "^8.16.3",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "sharp": "^0.35.4",
+    "sharp": "0.35.5",
     "stripe": "^22.6.2",
-    "zod": "^4.1.0"
+    "zod": "4.6.6"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "^22.0.0",
+    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.15.5",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "eslint": "^9.0.0",
-    "eslint-config-next": "^16.3.0",
-    "prisma": "^7.10.0",
+    "eslint-config-next": "16.4.5",
+    "prisma": "7.10.1",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.9.0",
-    "vitest": "^3.2.0"
+    "vitest": "4.1.12",
+    "vite": "7.3.8"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.1",
+    "fast-uri": "3.1.9",
+    "source-map-js": "1.2.2",
+    "effect": "3.22.1",
+    "mysql2": "3.25.0",
+    "semver@7": "7.8.6",
+    "typescript-eslint": "8.73.0",
+    "minimatch@11": "11.0.10"
   }
 }

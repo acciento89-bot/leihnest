@@ -1,3 +1,4 @@
+import { MarketingHeader, MarketingFooter } from "@/components/site/marketing-shell";
 import Link from "next/link";
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
@@ -6,7 +7,7 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
 
 export default function Datenschutz() {
   return (
-    <main className="mx-auto max-w-3xl px-6 py-16">
+    <div className="material-document"><MarketingHeader locale="de"/><main className="mx-auto max-w-3xl px-6 py-16">
       <Link href="/" className="text-sm font-semibold text-[var(--brand)]">← Zurück zu LeihNest</Link>
       <p className="mt-10 text-sm font-semibold uppercase tracking-[0.18em] text-[var(--brand)]">Datenschutz</p>
       <h1 className="mt-3 text-4xl font-bold">Datenschutzerklärung</h1>
@@ -39,6 +40,7 @@ export default function Datenschutz() {
           <p>Die Verarbeitung dient dem Abschluss und der Durchführung des Plus-Abonnements und erfolgt insbesondere auf Grundlage von Art. 6 Abs. 1 lit. b DSGVO. Für Rechnungs- und Zahlungsunterlagen können zusätzlich gesetzliche Aufbewahrungspflichten gelten.</p>
         </Section>
 
+        <Section title="6a. Vertragsbezogene Verbraucherrechte"><p>Bei einer Kündigung oder einem Widerruf über die hierfür bereitgestellten Formulare verarbeiten wir Name, E-Mail, Angaben zum Vertrag, Inhalt der Erklärung, Eingangszeit und gegebenenfalls Gründe und gewünschten Beendigungszeitpunkt. Wir dokumentieren den Eingang und den Versand der Bestätigung getrennt vom Nutzerkonto, damit Erklärungen auch nach Kontolöschung nachweisbar bleiben und bearbeitet werden können. Rechtsgrundlage sind Art. 6 Abs. 1 lit. b und c DSGVO; soweit zur Rechtsverfolgung erforderlich Art. 6 Abs. 1 lit. f DSGVO. Die Daten werden nur für den Vertragsvorgang, die Erfüllung gesetzlicher Nachweispflichten und gegebenenfalls Rechtsverteidigung gespeichert; nach Wegfall dieser Zwecke und Ablauf einschlägiger Fristen werden sie gelöscht. E-Mail-Bestätigungen werden in einer zugriffsbeschränkten Versandwarteschlange gespeichert und über den vom Betreiber eingesetzten Maildienst versandt; technische Versandversuche und Bestätigungstermine werden protokolliert. Interne Vorgangsbenachrichtigungen enthalten nur eine Referenz. Bei einem neuen kostenpflichtigen Vertragsabschluss dokumentieren wir gesondert die erteilten Erklärungen, die Fassung der Vertragsinformationen, Vertragsreferenzen und die Bestätigung. Der eingesetzte Maildienst und die zugehörige Auftragsverarbeitung sind vor Inbetriebnahme zu prüfen.</p></Section>
         <Section title="7. Technische Bereitstellung und Server-Logs">
           <p>Beim Aufruf von LeihNest können technisch notwendige Verbindungs- und Protokolldaten verarbeitet werden. Dazu können IP-Adresse, Datum und Uhrzeit, aufgerufene URL, Referrer, Browser- und Betriebssysteminformationen, HTTP-Statuscode und übertragene Datenmenge gehören.</p>
           <p>Die Verarbeitung dient der Auslieferung, Stabilität und Sicherheit des Dienstes sowie der Erkennung von Missbrauch. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO.</p>
@@ -83,6 +85,6 @@ export default function Datenschutz() {
         <Link href="/kontakt">Kontakt</Link>
       </nav>
       <p className="mt-6 text-sm text-[var(--muted)]">Stand: 19. September 2026</p>
-    </main>
+    </main><MarketingFooter locale="de"/></div>
   );
 }

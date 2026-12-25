@@ -1,3 +1,4 @@
+import { ConsumerRightsLinks } from "@/components/consumer-rights/links";
 import Link from "next/link";
 import { NestBrand } from "./brand";
 import { siteCopy, type SiteLocale } from "./site-copy";
@@ -17,7 +18,7 @@ export function SiteHeader({ locale, auth = false, switchHrefs }: { locale: Site
 export function SiteFooter({ locale }: { locale: SiteLocale }) {
   const t=siteCopy[locale];
   return <footer className="nest-footer"><NestBrand href={locale === "de" ? "/" : "/en"} compact/><p>{t.footer}</p><nav aria-label={locale === "de" ? "Weitere Informationen" : "More information"}>
-    <Link href="/datenschutz">{t.privacy}</Link><Link href="/impressum">{t.legal}</Link><Link href={locale === "de" ? "/#faq" : "/en#faq"}>{t.help}</Link><Link href="/kontakt">{t.contact}</Link><Link href={`/bildnachweise${locale === "en" ? "?lang=en" : ""}`}>{t.credits}</Link>
+    <ConsumerRightsLinks locale={locale}/><Link href="/datenschutz">{t.privacy}</Link><Link href="/impressum">{t.legal}</Link><Link href={locale === "de" ? "/#faq" : "/en#faq"}>{t.help}</Link><Link href="/kontakt">{t.contact}</Link><Link href={`/bildnachweise${locale === "en" ? "?lang=en" : ""}`}>{t.credits}</Link>
   </nav></footer>;
 }
 export function RealTrustStrip({ locale }: { locale: SiteLocale }) {

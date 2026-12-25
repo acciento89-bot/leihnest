@@ -1,18 +1,29 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f7faf6;
-  --foreground: #173329;
+  --background: #f7f3ec;
+  --foreground: #2d1526;
   --surface: #ffffff;
-  --surface-soft: #edf6ef;
-  --brand: #2f7d52;
-  --brand-dark: #1f5b3a;
-  --muted: #65766e;
-  --line: #dce8df;
+  --surface-soft: #f4e3b7;
+  --brand: #54253e;
+  --brand-dark: #32162a;
+  --muted: #62555d;
+  --line: #d7cbd0;
+  --accent: #e6b74e;
+  --accent-ink: #291a1f;
 }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--background); color: var(--foreground); font-family: Arial, Helvetica, sans-serif; }
+body { margin: 0; background: var(--background); color: var(--foreground); font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
 a { text-decoration: none; }
 button, input { font: inherit; }
+
+:focus-visible { outline: 3px solid #875e09; outline-offset: 3px; }
+
+.material-marketing-header{border-bottom:1px solid var(--foreground)}
+.material-marketing-header img{filter:grayscale(1) sepia(.35) hue-rotate(270deg)}
+.material-document main>h1{font-weight:850;letter-spacing:-.045em;line-height:1.1}
+.material-document main>div>section,.material-document form{border-radius:5px}
+.material-document main h2{color:inherit}
+@media(max-width:450px){.material-marketing-header nav{order:3;flex:1 0 100%;margin-left:0}}

@@ -4,6 +4,7 @@ const PLUS_STATUSES = new Set(["active", "trialing", "past_due"]);
 
 export function hasPlus(subscription: SubscriptionSnapshot | null | undefined, now = new Date()) {
   if (!subscription || !PLUS_STATUSES.has(subscription.status) || !subscription.currentPeriodEnd) return false;
+  if(subscription.consumerConsentId&&!subscription.consumerMailConfirmedAt)return false;
   return subscription.currentPeriodEnd.getTime() > now.getTime();
 }
 
