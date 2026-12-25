@@ -43,9 +43,11 @@ jobs:
       - name: Block critical production dependency vulnerabilities
         run: npm audit --omit=dev --audit-level=critical
       - run: npm test
+      - run: node --test scripts/legal-runtime-config.test.mjs
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
       - run: cmp compose.portainer.yaml docker-compose.portainer.yml
       - run: docker compose -f compose.portainer.yaml config
       - run: docker build -t leihnest:ci .
+      - run: bash scripts/qa-legal-runtime-config.sh leihnest:ci
