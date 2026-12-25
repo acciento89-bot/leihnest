@@ -1,7 +1,10 @@
+import { verifiedBusinessPhone } from "@/features/consumer-rights/model";
+export const dynamic="force-dynamic";
 import { MarketingHeader, MarketingFooter } from "@/components/site/marketing-shell";
 import Link from "next/link";
 
 export default function Impressum() {
+  const phone=verifiedBusinessPhone();
   return (
     <div className="material-document"><MarketingHeader locale="de"/><main className="mx-auto max-w-3xl px-6 py-16">
       <Link href="/" className="text-sm font-semibold text-[var(--brand)]">← Zurück zu LeihNest</Link>
@@ -17,7 +20,7 @@ export default function Impressum() {
 
         <section>
           <h2 className="text-xl font-bold">Kontakt</h2>
-          <p className="mt-3">E-Mail: <a className="text-[var(--brand-dark)] underline" href="mailto:contact@kamilunavo.com">contact@kamilunavo.com</a><br />Kontaktformular: <Link className="text-[var(--brand-dark)] underline" href="/kontakt">leihnest.de/kontakt</Link></p>
+          <p className="mt-3">E-Mail: <a className="text-[var(--brand-dark)] underline" href="mailto:contact@kamilunavo.com">contact@kamilunavo.com</a>{phone&&<><br/>Telefon: {phone}</>}<br />Kontaktformular: <Link className="text-[var(--brand-dark)] underline" href="/kontakt">leihnest.de/kontakt</Link></p>
         </section>
 
         <section>

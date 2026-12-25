@@ -1,3 +1,4 @@
+import { ConsumerRightsLinks } from "@/components/consumer-rights/links";
 import Link from "next/link";
 
 export type MarketingLocale = "de" | "en";
@@ -27,6 +28,6 @@ export function MarketingFooter({ locale }: { locale: MarketingLocale }) {
     <Link href={de ? "/funktionen" : "/en/features"}>{de ? "Funktionen" : "Features"}</Link>
     <Link href="/datenschutz">{de ? "Datenschutz" : "Privacy"}</Link>
     <Link href="/impressum">{de ? "Impressum" : "Legal notice"}</Link>
-    <Link href="/kontakt">{de ? "Kontakt" : "Contact"}</Link><Link href={de ? "/bildnachweise" : "/bildnachweise?lang=en"}>{de ? "Bildnachweise" : "Image credits"}</Link>
+    <Link href="/kontakt">{de ? "Kontakt" : "Contact"}</Link><ConsumerRightsLinks locale={locale}/><Link href={de ? "/bildnachweise" : "/bildnachweise?lang=en"}>{de ? "Bildnachweise" : "Image credits"}</Link>
   </footer>;
 }

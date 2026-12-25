@@ -1,8 +1,11 @@
+import { verifiedBusinessPhone } from "@/features/consumer-rights/model";
+export const dynamic="force-dynamic";
 import { MarketingHeader, MarketingFooter } from "@/components/site/marketing-shell";
 import Link from "next/link";
 import { ContactForm } from "@/components/site/contact-form";
 
 export default function Kontakt() {
+  const phone=verifiedBusinessPhone();
   return (
     <div className="material-document"><MarketingHeader locale="de"/><main className="mx-auto max-w-3xl px-6 py-16">
       <Link href="/" className="text-sm font-semibold text-[var(--brand)]">← Zurück zu LeihNest</Link>
@@ -12,7 +15,7 @@ export default function Kontakt() {
 
       <section className="mt-10 rounded-3xl bg-[var(--surface-soft)] p-6 sm:p-8">
         <h2 className="text-xl font-bold">Direkter Kontakt</h2>
-        <p className="mt-3 leading-7">Piotr Kaminski – Kamilunavo<br /><a className="font-semibold text-[var(--brand-dark)] underline" href="mailto:contact@kamilunavo.com">contact@kamilunavo.com</a></p>
+        <p className="mt-3 leading-7">Piotr Kaminski – Kamilunavo<br /><a className="font-semibold text-[var(--brand-dark)] underline" href="mailto:contact@kamilunavo.com">contact@kamilunavo.com</a>{phone&&<><br/>Telefon: {phone}</>}</p>
       </section>
 
       <ContactForm />

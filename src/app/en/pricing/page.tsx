@@ -1,3 +1,5 @@
+import { legalCheckoutReady } from "@/features/consumer-rights/model";
+export const dynamic="force-dynamic";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketingFooter, MarketingHeader } from "@/components/site/marketing-shell";
@@ -18,6 +20,7 @@ export default function Pricing() {
       <h1 className="mt-4 max-w-4xl text-5xl font-bold leading-[1.02] tracking-[-0.04em] sm:text-6xl">Start with Free. Add Plus only when your group needs more.</h1>
       <p className="mt-6 max-w-3xl text-lg leading-8 text-[var(--muted)]"><strong className="text-[var(--foreground)]">Plus is optional.</strong> Your group can keep using the Free plan and upgrade later whenever it makes sense.</p>
 
+      {!legalCheckoutReady()&&<p className="mt-5 rounded bg-[var(--surface-soft)] p-4 text-sm font-semibold">New paid subscriptions are currently unavailable. Free and existing Plus contracts are unaffected.</p>}
       <div className="mt-12 grid gap-5 lg:grid-cols-2">
         <section className="rounded-md border border-[var(--line)] bg-white p-7 sm:p-9">
           <p className="text-sm font-bold uppercase tracking-[0.15em] text-[var(--brand)]">Free</p>

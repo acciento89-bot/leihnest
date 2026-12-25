@@ -220,3 +220,28 @@ model ProcessedStripeEvent {
   stripeType String
   createdAt  DateTime @default(now())
 }
+
+// Independent consumer-rights declaration: survives user/account deletion.
+model ConsumerRightsRequest {
+  id            String   @id
+  inputHash     String
+  locale        String
+  kind          String
+  name          String
+  email         String
+  contract      String
+  termination   String?
+  desiredDate   String?
+  reason        String?
+  receipt       String
+  createdAt     DateTime @default(now())
+  emailSentAt   DateTime?
+  emailAttempts Int      @default(0)
+  nextAttemptAt DateTime?
+  processedAt   DateTime?
+  operatorNote  String?
+
+  @@index([processedAt, createdAt])
+  @@index([emailSentAt, nextAttemptAt])
+  @@index([email, createdAt])
+}

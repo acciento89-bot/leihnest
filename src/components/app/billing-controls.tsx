@@ -1,4 +1,5 @@
 "use client";
+import { ConsumerRightsLinks } from "@/components/consumer-rights/links";
 
 import { useState } from "react";
 import type { WorkspaceLocale } from "@/features/workspace/workspace";
@@ -35,7 +36,7 @@ async function open(url:string,body?:unknown){
   window.location.assign(payload.url);
 }
 
-export function BillingControls({locale,canManage,snapshot,billingState}:{locale:WorkspaceLocale;canManage:boolean;snapshot:Snapshot|null;billingState?:string}){
+export function BillingControls({locale,canManage,snapshot,billingState,checkoutReady=false}:{locale:WorkspaceLocale;canManage:boolean;snapshot:Snapshot|null;billingState?:string;checkoutReady?:boolean}){
   const t=copy[locale];const [interval,setInterval]=useState<"month"|"year">("year");const [busy,setBusy]=useState(false);const [error,setError]=useState("");
   const plus=Boolean(snapshot?.plus);
   async function run(action:"checkout"|"portal"){
@@ -54,8 +55,8 @@ export function BillingControls({locale,canManage,snapshot,billingState}:{locale
     {canManage?plus?<button className="ws-button" type="button" disabled={busy} onClick={()=>void run("portal")}>{busy?t.working:t.manage}</button>:<div className="ws-billing-upgrade">
       <label><input type="radio" name="billing-interval" checked={interval==="month"} onChange={()=>setInterval("month")}/><span>{t.monthly}</span></label>
       <label><input type="radio" name="billing-interval" checked={interval==="year"} onChange={()=>setInterval("year")}/><span>{t.yearly}</span></label>
-      <button className="ws-button" type="button" disabled={busy} onClick={()=>void run("checkout")}>{busy?t.working:t.upgrade}</button>
+      <p className="ws-note">{locale==="de"?"Bitte Vertragsinformationen und Widerrufsbelehrung vor dem Kauf lesen.":"Read the contract and withdrawal information before purchasing."}</p>{!checkoutReady&&<p className="ws-note">{locale==="de"?"Neue Plus-Abschlüsse sind derzeit nicht verfügbar. Bestehende Abos bleiben unberührt.":"New Plus subscriptions are currently unavailable. Existing subscriptions are unaffected."}</p>}<button className="ws-button" type="button" disabled={busy||!checkoutReady} onClick={()=>void run("checkout")}>{busy?t.working:t.upgrade}</button>
     </div>:<p className="ws-note">{t.owner}</p>}
-    {error&&<p className="ws-feedback ws-error" role="alert">{error}</p>}
+    <nav className="mt-4 flex flex-wrap gap-3 underline"><ConsumerRightsLinks locale={locale}/></nav>{error&&<p className="ws-feedback ws-error" role="alert">{error}</p>}
   </section>;
 }

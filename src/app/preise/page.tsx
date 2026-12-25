@@ -1,3 +1,5 @@
+import { legalCheckoutReady } from "@/features/consumer-rights/model";
+export const dynamic="force-dynamic";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketingFooter, MarketingHeader } from "@/components/site/marketing-shell";
@@ -18,6 +20,7 @@ export default function Preise() {
       <h1 className="mt-4 max-w-4xl text-5xl font-bold leading-[1.02] tracking-[-0.04em] sm:text-6xl">Mit Free starten. Plus nur, wenn ihr mehr braucht.</h1>
       <p className="mt-6 max-w-3xl text-lg leading-8 text-[var(--muted)]"><strong className="text-[var(--foreground)]">Plus ist optional.</strong> Eine Gruppe kann LeihNest im Free-Tarif weiter nutzen und später jederzeit auf Plus wechseln.</p>
 
+      {!legalCheckoutReady()&&<p className="mt-5 rounded bg-[var(--surface-soft)] p-4 text-sm font-semibold">Neue kostenpflichtige Abschlüsse sind derzeit nicht verfügbar. Free und bestehende Plus-Verträge bleiben unberührt.</p>}
       <div className="mt-12 grid gap-5 lg:grid-cols-2">
         <section className="rounded-md border border-[var(--line)] bg-white p-7 sm:p-9">
           <p className="text-sm font-bold uppercase tracking-[0.15em] text-[var(--brand)]">Free</p>

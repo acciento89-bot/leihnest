@@ -1,3 +1,4 @@
+import { legalCheckoutReady } from "@/features/consumer-rights/model";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
@@ -12,6 +13,7 @@ export async function POST(request:Request){
   const membership=await getPrimaryMembership(session.user.id);if(!membership)return Response.json({error:"FORBIDDEN"},{status:403});
   if(!consumeLimit(`billing:${session.user.id}`,5,60_000))return Response.json({error:"RATE_LIMIT"},{status:429});
   const parsed=input.safeParse(await request.json().catch(()=>null));if(!parsed.success)return Response.json({error:"INVALID_REQUEST"},{status:400});
+  if(!legalCheckoutReady())return Response.json({error:"CHECKOUT_LEGAL_REVIEW_REQUIRED"},{status:503});
   try{return Response.json({url:await createCheckout(membership.groupId,session.user.id,parsed.data.interval)});}
   catch(error){
     const code=error instanceof Error?error.message:"BILLING_ERROR";
