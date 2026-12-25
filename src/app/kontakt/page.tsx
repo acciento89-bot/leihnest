@@ -1,9 +1,10 @@
+import { MarketingHeader, MarketingFooter } from "@/components/site/marketing-shell";
 import Link from "next/link";
 import { ContactForm } from "@/components/site/contact-form";
 
 export default function Kontakt() {
   return (
-    <main className="mx-auto max-w-3xl px-6 py-16">
+    <div className="material-document"><MarketingHeader locale="de"/><main className="mx-auto max-w-3xl px-6 py-16">
       <Link href="/" className="text-sm font-semibold text-[var(--brand)]">← Zurück zu LeihNest</Link>
       <p className="mt-10 text-sm font-semibold uppercase tracking-[0.18em] text-[var(--brand)]">Kontakt</p>
       <h1 className="mt-3 text-4xl font-bold">Wie können wir helfen?</h1>
@@ -20,6 +21,6 @@ export default function Kontakt() {
         <Link href="/impressum">Impressum</Link>
         <Link href="/datenschutz">Datenschutz</Link>
       </nav>
-    </main>
+    </main><MarketingFooter locale="de"/></div>
   );
 }

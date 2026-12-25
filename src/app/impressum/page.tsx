@@ -1,8 +1,9 @@
+import { MarketingHeader, MarketingFooter } from "@/components/site/marketing-shell";
 import Link from "next/link";
 
 export default function Impressum() {
   return (
-    <main className="mx-auto max-w-3xl px-6 py-16">
+    <div className="material-document"><MarketingHeader locale="de"/><main className="mx-auto max-w-3xl px-6 py-16">
       <Link href="/" className="text-sm font-semibold text-[var(--brand)]">← Zurück zu LeihNest</Link>
       <p className="mt-10 text-sm font-semibold uppercase tracking-[0.18em] text-[var(--brand)]">Rechtliche Angaben</p>
       <h1 className="mt-3 text-4xl font-bold">Impressum</h1>
@@ -40,6 +41,6 @@ export default function Impressum() {
         <Link href="/kontakt">Kontakt</Link>
       </nav>
       <p className="mt-6 text-sm text-[var(--muted)]">Stand: 17. September 2026</p>
-    </main>
+    </main><MarketingFooter locale="de"/></div>
   );
 }
