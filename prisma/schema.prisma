@@ -220,3 +220,79 @@ model ProcessedStripeEvent {
   stripeType String
   createdAt  DateTime @default(now())
 }
+
+// Independent consumer declarations: no group/user/subscription relation or provider mutation.
+model ConsumerWithdrawal {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  request_key String @unique @db.Uuid
+  payload_hash String @db.Char(64)
+  name String
+  email String
+  identification String
+  contract_reference String
+  declaration String
+  locale String
+  submitted_at DateTime @default(now()) @db.Timestamptz(6)
+  confirmed_at DateTime? @db.Timestamptz(6)
+  processed_at DateTime? @db.Timestamptz(6)
+  processed_by String?
+  resolution_note String?
+  notices ConsumerNoticeOutbox[]
+  @@map("withdrawal_requests")
+}
+
+model ConsumerCancellation {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  request_key String @unique @db.Uuid
+  payload_hash String @db.Char(64)
+  name String
+  email String
+  identification String
+  contract_reference String
+  termination_type String
+  reason String?
+  requested_end_date DateTime? @db.Date
+  locale String
+  submitted_at DateTime @default(now()) @db.Timestamptz(6)
+  confirmed_at DateTime? @db.Timestamptz(6)
+  effective_end_date DateTime? @db.Date
+  verified_recipient String?
+  verified_contract_reference String?
+  completion_confirmed_at DateTime? @db.Timestamptz(6)
+  reviewed_at DateTime? @db.Timestamptz(6)
+  processed_at DateTime? @db.Timestamptz(6)
+  processed_by String?
+  resolution_note String?
+  notices ConsumerNoticeOutbox[]
+  @@map("cancellation_requests")
+}
+
+model ConsumerNoticeOutbox {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  withdrawal_id String? @db.Uuid
+  cancellation_id String? @db.Uuid
+  withdrawal ConsumerWithdrawal? @relation(fields: [withdrawal_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  cancellation ConsumerCancellation? @relation(fields: [cancellation_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  audience String
+  recipient String
+  subject String
+  message_text String
+  attempts Int @default(0)
+  next_attempt_at DateTime @default(now()) @db.Timestamptz(6)
+  lease_until DateTime? @db.Timestamptz(6)
+  lease_token String? @db.Uuid
+  last_error String?
+  sent_at DateTime? @db.Timestamptz(6)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  @@unique([withdrawal_id,audience])
+  @@unique([cancellation_id,audience])
+  @@map("consumer_notice_outbox")
+}
+
+model ConsumerRateBucket {
+  bucket_key String @id
+  count Int @default(1)
+  updated_at DateTime @default(now()) @db.Timestamptz(6)
+  expires_at DateTime @db.Timestamptz(6)
+  @@map("consumer_rate_buckets")
+}

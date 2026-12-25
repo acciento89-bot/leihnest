@@ -1,3 +1,4 @@
+import {ConsumerRightsLinks} from "@/components/consumer-rights/links";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketingFooter, MarketingHeader } from "@/components/site/marketing-shell";
@@ -47,7 +48,7 @@ export default function Pricing() {
         </div>
         <p className="mt-6 text-sm leading-6 text-[var(--muted)]">Plus can be cancelled through the Stripe customer portal for the end of the current billing period. The group then continues on Free.</p>
       </section>
-    </main>
+    <ConsumerRightsLinks locale="en"/></main>
     <MarketingFooter locale="en" />
   </div>;
 }
