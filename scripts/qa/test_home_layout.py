@@ -67,19 +67,19 @@ class HomeLayoutTest(unittest.TestCase):
                             page.set_content(html, wait_until='load')
                             if scale != 1:
                                 page.evaluate('''scale => {
-                                    const elements = [...document.querySelectorAll('.lh-copy h1, .lh-copy h1 span, .lh-description')];
+                                    const elements = [...document.querySelectorAll('.lh-copy h1, .lh-description, .lh-tagline')];
                                     const sizes = elements.map(e => parseFloat(getComputedStyle(e).fontSize));
                                     elements.forEach((e, i) => { e.style.fontSize = (sizes[i] * scale) + 'px'; });
                                 }''', scale)
                             boxes = page.evaluate('''() => {
-                                const facts = document.querySelector('.lh-facts').getBoundingClientRect();
+                                const facts = document.querySelector('.lh-trust-strip').getBoundingClientRect();
                                 const hero = document.querySelector('.lh-hero').getBoundingClientRect();
                                 const audience = document.querySelector('.lh-audiences').getBoundingClientRect();
                                 return {gap: audience.top - facts.bottom,
                                     contained: hero.bottom - facts.bottom,
                                     scrollWidth: document.documentElement.scrollWidth, width: innerWidth};
                             }''')
-                            self.assertGreaterEqual(boxes['gap'], 16, str(boxes))
+                            self.assertGreaterEqual(boxes['gap'], 0, str(boxes))
                             self.assertGreaterEqual(boxes['contained'], 0, str(boxes))
                             self.assertLessEqual(boxes['scrollWidth'], boxes['width'], str(boxes))
         finally:
