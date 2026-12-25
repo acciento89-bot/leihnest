@@ -4,7 +4,7 @@ import pg from "pg";
 import {readFileSync} from "node:fs";
 if(!process.env.DATABASE_URL)throw new Error("DATABASE_URL required");
 const pool=new pg.Pool({connectionString:process.env.DATABASE_URL});
-const [cmd="list",kind,id,pageRaw]=process.argv.slice(2);
+const [cmd="list",kind,id]=process.argv.slice(2);
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const mail=/^[A-Za-z0-9!#$%&'*/=?^_`{|}~+-]+(?:\.[A-Za-z0-9!#$%&'*/=?^_`{|}~+-]+)*@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
 const validDate=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
