@@ -1,3 +1,4 @@
+import {ConsumerRightsLinks} from "@/components/consumer-rights/links";
 import Link from "next/link";
 import { homeCopy, type HomeLocale } from "./copy";
 import { HomeIcon, type HomeIconName } from "./icons";
@@ -97,7 +98,7 @@ export function ReferenceHome({ locale }: { locale: HomeLocale }) {
       <nav aria-label={locale === "de" ? "Weitere Informationen" : "Further information"}><Link href={locale === "de" ? "/funktionen" : "/en/features"}>{t.features}</Link><Link href={pricing}>{t.pricing}</Link><Link href="/datenschutz">{t.privacy}</Link>
         <Link href="/impressum">{t.legal}</Link><Link href="/kontakt">{t.help}</Link><Link href="/kontakt">{t.contact}</Link>
         <Link href={register}>{t.register}</Link><Link href={locale === "de" ? "/bildnachweise" : "/bildnachweise?lang=en"}>{t.credits}</Link></nav>
-      <details className="lh-credits"><summary>{t.credits}</summary><p>{t.creditText}</p><p>{t.demoHint}</p></details>
+      <ConsumerRightsLinks locale={locale}/><details className="lh-credits"><summary>{t.credits}</summary><p>{t.creditText}</p><p>{t.demoHint}</p></details>
     </footer>
   </div>;
 }

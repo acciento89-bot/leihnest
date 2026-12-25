@@ -10,7 +10,9 @@ describe("Portainer Git release images", () => {
     const compose = read("compose.portainer.yaml");
     const buildPolicies = compose.match(/pull_policy:\s*build/g) ?? [];
 
-    expect(buildPolicies).toHaveLength(2);
+    expect(buildPolicies).toHaveLength(3);
+    expect(compose).toContain("consumer-rights-worker:");
+    expect(compose).toContain("scripts/consumer-rights-worker.mjs");
     expect(compose).toContain("target: migrator");
     expect(compose).toContain("target: runner");
   });

@@ -1,0 +1,2 @@
+import Link from "next/link";
+export function ConsumerRightsLinks({locale="de"}:{locale?:"de"|"en"}){const en=locale==="en";return <nav className="consumer-rights-links" aria-label={en?"Contract rights":"Vertragsrechte"}><Link href={en?"/en/withdraw":"/widerruf"}>{en?"Withdraw from contract":"Vertrag widerrufen"}</Link><Link href={en?"/en/cancel":"/kuendigung"}>{en?"Cancel contracts here":"Verträge hier kündigen"}</Link></nav>}

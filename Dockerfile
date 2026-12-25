@@ -26,6 +26,8 @@ RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs &&
 COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/scripts/consumer-rights-worker.mjs ./scripts/consumer-rights-worker.mjs
+COPY --from=builder --chown=nextjs:nodejs /app/scripts/consumer-rights-queue.mjs ./scripts/consumer-rights-queue.mjs
 USER nextjs
 EXPOSE 3000
 CMD ["node", "server.js"]

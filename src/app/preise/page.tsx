@@ -1,3 +1,4 @@
+import {ConsumerRightsLinks} from "@/components/consumer-rights/links";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketingFooter, MarketingHeader } from "@/components/site/marketing-shell";
@@ -47,7 +48,7 @@ export default function Preise() {
         </div>
         <p className="mt-6 text-sm leading-6 text-[var(--muted)]">Plus kann über das Stripe-Kundenportal zum Ende des laufenden Abrechnungszeitraums gekündigt werden. Danach nutzt die Gruppe LeihNest wieder im Free-Tarif weiter.</p>
       </section>
-    </main>
+    <ConsumerRightsLinks locale="de"/></main>
     <MarketingFooter locale="de" />
   </div>;
 }

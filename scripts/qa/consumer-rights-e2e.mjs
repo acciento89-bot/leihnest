@@ -1,0 +1,51 @@
+import assert from "node:assert/strict";
+import {randomUUID} from "node:crypto";
+import {readFile,writeFile} from "node:fs/promises";
+import {spawnSync} from "node:child_process";
+import pg from "pg";
+const origin=process.env.LEIHNEST_QA_ORIGIN,url=process.env.LEIHNEST_QA_DB,sink=process.env.LEIHNEST_QA_SMTP_DIR,secret=process.env.LEGAL_WORKER_SECRET;
+assert.equal(origin,"http://127.0.0.1:3141");
+assert.match(url??"",/^postgresql:\/\/[^@]+@127\.0\.0\.1:55469\/leihnest_consumer_scratch$/);
+assert.match(sink??"",/^\/tmp\/leihnest-consumer-qa\.[A-Za-z0-9]+$/);
+const db=new pg.Client({connectionString:url});await db.connect();
+const headers={origin,"content-type":"application/json","accept-language":"de-DE","sec-fetch-site":"same-origin"};
+const base={requestKey:randomUUID(),locale:"de",name:"Synthetic fixture",email:"owner-"+randomUUID().slice(0,8)+"@example.invalid",identification:"account@example.invalid",contractReference:"Synthetic group Plus fixture",website:"",confirm:true};
+const cancellation={...base,terminationType:"ordinary",reason:"",endDate:""};
+const withdrawal={...base,requestKey:randomUUID(),declaration:"Hiermit widerrufe ich den bezeichneten synthetischen Vertrag."};
+const post=(route,data,extra={})=>fetch(origin+route,{method:"POST",headers:{...headers,...extra},body:JSON.stringify(data),redirect:"manual"});
+const worker=()=>fetch(origin+"/api/internal/consumer-notices",{method:"POST",headers:{authorization:"Bearer "+secret}});
+const count=async(table)=>(await db.query('SELECT count(*)::int AS n FROM "'+table+'"')).rows[0].n;
+const snapshot=async()=>{const counts=[];for(const t of ["Group","GroupSubscription","ProcessedStripeEvent","User"])counts.push(await count(t));return counts};
+const before=await snapshot();
+try{
+ for(const [path,needle] of [["/","Verträge hier kündigen"],["/en","Cancel contracts here"],["/preise","Vertrag widerrufen"],["/en/pricing","Withdraw from contract"],["/kuendigung","jetzt kündigen"],["/widerruf","Angaben prüfen"],["/en/cancel","Cancel now"],["/en/withdraw","Review details"]]){
+  const r=await fetch(origin+path);assert.equal(r.status,200,path);assert.match(await r.text(),new RegExp(needle));
+ }
+ assert.equal((await post("/api/cancellation",cancellation,{origin:"https://other.invalid"})).status,403);
+ assert.equal((await post("/api/cancellation",{...cancellation,email:"A <victim@example.invalid>"})).status,400);
+ assert.equal((await post("/api/cancellation",{...cancellation,terminationType:"extraordinary"})).status,400);
+ assert.equal((await post("/api/cancellation",{...cancellation,endDate:"2027-02-31"})).status,400);
+ assert.equal((await post("/api/cancellation",{...cancellation,website:"spam"})).status,400);
+ await writeFile(sink+"/reject-operator","yes");
+ const results=await Promise.all([post("/api/cancellation",cancellation),post("/api/cancellation",cancellation)]);
+ const bodies=await Promise.all(results.map(r=>r.json()));
+ assert.equal(results.filter(r=>r.status===201).length,1);assert.equal(results.filter(r=>r.status===200).length,1);
+ const id=bodies[0].receipt.id;assert.equal(id,bodies[1].receipt.id);assert.match(bodies[0].receipt.text,/frühestmöglichen Zeitpunkt/);
+ assert.equal((await db.query("SELECT COUNT(*)::int n FROM cancellation_requests WHERE id=$1",[id])).rows[0].n,1);
+ assert.equal((await post("/api/cancellation",{...cancellation,contractReference:"other"})).status,409);
+ const statuses=(await db.query("SELECT audience,sent_at FROM consumer_notice_outbox WHERE cancellation_id=$1 ORDER BY audience",[id])).rows;assert.ok(statuses[0].sent_at);assert.equal(statuses[1].sent_at,null);
+ await writeFile(sink+"/reject-operator","no");await db.query("UPDATE consumer_notice_outbox SET next_attempt_at=NOW() WHERE cancellation_id=$1 AND sent_at IS NULL",[id]);assert.equal((await worker()).status,200);
+ const format={...withdrawal,locale:"en",name:"Synthetic <script>alert(1)</script>",confirm:"false"};
+ const form=(input)=>fetch(origin+"/api/withdrawal",{method:"POST",headers:{origin,"accept-language":"en-GB"},body:new URLSearchParams(input),redirect:"manual"});
+ const review=await form(format);assert.equal(review.status,200);const reviewHtml=await review.text();assert.match(reviewHtml,/Confirm withdrawal/);assert.match(reviewHtml,/&lt;script&gt;/);assert.ok(!reviewHtml.includes("<script>"));assert.equal(await count("withdrawal_requests"),0);
+ const submit=await form({...format,confirm:"true"});assert.equal(submit.status,201);const receipt=await submit.text();assert.match(receipt,/Save declaration/);assert.match(receipt,/download=/);
+ const resolve=(data)=>spawnSync(process.execPath,["scripts/consumer-rights-queue.mjs","resolve","cancellation",id],{input:JSON.stringify(data),encoding:"utf8",env:{PATH:process.env.PATH,DATABASE_URL:url}});
+ assert.notEqual(resolve({identityVerified:false}).status,0);
+ const verified={identityVerified:true,contractVerified:true,recipientVerified:true,operator:"Synthetic QA",note:"Verified fictional contract and date",verifiedRecipient:base.email,verifiedContractReference:"Synthetic verified invoice",effectiveEndDate:"2027-01-21"};
+ const verifiedResult=resolve(verified);assert.equal(verifiedResult.status,0,verifiedResult.stderr);assert.notEqual(resolve({...verified,effectiveEndDate:"2027-03-01"}).status,0);
+ assert.equal((await worker()).status,200);
+ const ended=(await db.query("SELECT effective_end_date::text,completion_confirmed_at FROM cancellation_requests WHERE id=$1",[id])).rows[0];assert.equal(ended.effective_end_date,"2027-01-21");assert.ok(ended.completion_confirmed_at);
+ const messages=(await readFile(sink+"/messages.jsonl","utf8")).split("\n").filter(Boolean).map(JSON.parse);assert.ok(messages.some(x=>x.to.includes(base.email)&&x.data.includes("2027-01-21")));assert.ok(messages.every(x=>x.to.every(y=>y.endsWith("@example.invalid"))));
+ assert.deepEqual(await snapshot(),before);
+ console.log("PASS DE/EN public pages, same-origin, strict mailbox/date, parallel idempotency, durable independent SMTP retry, withdrawal no-JS review+download, verified operator effective end, fake TLS receipt, preserved billing/user counts.");
+}finally{await writeFile(sink+"/reject-operator","no");await db.end()}

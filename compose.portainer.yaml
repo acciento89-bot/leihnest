@@ -44,6 +44,14 @@ services:
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:-}
       SECRET_KEY: ${SECRET_KEY:-}
       PUBLIC_URL: ${PUBLIC_URL:-https://leihnest.de}
+      LEGAL_SMTP_HOST: ${LEGAL_SMTP_HOST:-}
+      LEGAL_SMTP_PORT: ${LEGAL_SMTP_PORT:-587}
+      LEGAL_SMTP_USER: ${LEGAL_SMTP_USER:-}
+      LEGAL_SMTP_PASSWORD: ${LEGAL_SMTP_PASSWORD:-}
+      LEGAL_SMTP_FROM: ${LEGAL_SMTP_FROM:-}
+      LEGAL_SMTP_SECURE: ${LEGAL_SMTP_SECURE:-false}
+      LEGAL_OPERATOR_EMAIL: ${LEGAL_OPERATOR_EMAIL:-contact@kamilunavo.com}
+      LEGAL_WORKER_SECRET: ${LEGAL_WORKER_SECRET:-}
       UPLOADS_DIR: /data/uploads
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
@@ -66,6 +74,22 @@ services:
       timeout: 5s
       retries: 3
       start_period: 15s
+
+  consumer-rights-worker:
+    build:
+      context: .
+      target: runner
+    pull_policy: build
+    restart: on-failure:5
+    command: ["node", "scripts/consumer-rights-worker.mjs"]
+    depends_on:
+      web:
+        condition: service_healthy
+    environment:
+      LEGAL_WORKER_URL: http://web:8000/api/internal/consumer-notices
+      LEGAL_WORKER_SECRET: ${LEGAL_WORKER_SECRET:-}
+    networks:
+      - default
 
 volumes:
   leihnest-db:
