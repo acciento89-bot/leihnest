@@ -29,6 +29,6 @@ describe("consumer rights declarations",()=>{
  it("does not allow paid checkout unless business contact and monitored SMTP are configured",()=>{
   expect(legalCheckoutReady({})).toBe(false);
   expect(legalCheckoutReady({LEGAL_CHECKOUT_APPROVED:"true",BUSINESS_PHONE:"+49 211 1234567"})).toBe(false);
-  expect(legalCheckoutReady({LEGAL_CHECKOUT_APPROVED:"true",BUSINESS_PHONE:"+49 211 1234567",LEGAL_SMTP_HOST:"127.0.0.1",LEGAL_SMTP_PORT:"2525",LEGAL_SMTP_FROM:"legal@example.invalid",LEGAL_OPERATOR_QUEUE_MONITORED:"true"})).toBe(true);
+  expect(legalCheckoutReady({LEGAL_CHECKOUT_APPROVED:"true",BUSINESS_PHONE:"+49 211 1234567",LEGAL_SMTP_HOST:"127.0.0.1",LEGAL_SMTP_PORT:"2525",LEGAL_SMTP_FROM:"legal@example.invalid",LEGAL_OPERATOR_QUEUE_MONITORED:"true",LEGAL_CONTRACT_CONFIRMATION_READY:"true",LEGAL_LOCAL_SMTP_TEST:"true",LEGAL_OPERATOR_EMAIL:"operator@example.invalid",LEGAL_REQUEST_HMAC_SECRET:"synthetic-hmac-123456789012345678901234",LEGAL_TERMS_VERSION:"review-v1",LEGAL_CONTRACT_TERMS_DE:"Prüftext",LEGAL_CONTRACT_TERMS_EN:"Review text"})).toBe(true);
  });
 });

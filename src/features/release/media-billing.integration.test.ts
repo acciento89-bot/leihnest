@@ -23,6 +23,9 @@ beforeAll(async () => {
   for (const migration of [
     "prisma/migrations/20260917223500_init/migration.sql",
     "prisma/migrations/20260919_media_billing/migration.sql",
+    "prisma/migrations/20261225_consumer_rights/migration.sql",
+    "prisma/migrations/20261225_consumer_rights_outbox/migration.sql",
+    "prisma/migrations/20261225_consumer_confirm_gate/migration.sql",
   ]) {
     await admin.query(await readFile(migration, "utf8"));
   }

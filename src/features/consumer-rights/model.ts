@@ -1,10 +1,11 @@
+import { canonicalRecipient,hmacSecret } from "./hardening";
 import { z } from "zod";
 
 const common=z.object({
   requestId:z.string().uuid(),
   locale:z.enum(["de","en"]),
   name:z.string().trim().min(2).max(150),
-  email:z.string().trim().email().max(254).refine(v=>!/[\r\n]/.test(v)),
+  email:z.string().transform((value,ctx)=>{try{return canonicalRecipient(value)}catch{ctx.addIssue({code:"custom",message:"Invalid mailbox"});return z.NEVER}}),
   contract:z.string().trim().min(1).max(500),
 });
 const date=z.string().refine(v=>v===""||(/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v));
@@ -45,9 +46,10 @@ export function verifiedBusinessPhone(env:LegalEnv=process.env){
 export function legalCheckoutReady(env:LegalEnv=process.env){
  const number=verifiedBusinessPhone(env);
  const port=Number(env.LEGAL_SMTP_PORT);
- return env.LEGAL_CHECKOUT_APPROVED==="true"&&env.LEGAL_OPERATOR_QUEUE_MONITORED==="true"
+ let operatorReady=false;try{canonicalRecipient(env.LEGAL_OPERATOR_EMAIL||"");canonicalRecipient(env.LEGAL_SMTP_FROM||"");hmacSecret(env);operatorReady=true}catch{}
+ return env.LEGAL_CHECKOUT_APPROVED==="true"&&env.LEGAL_OPERATOR_QUEUE_MONITORED==="true"&&env.LEGAL_CONTRACT_CONFIRMATION_READY==="true"&&operatorReady
+  &&Boolean(env.LEGAL_TERMS_VERSION?.trim()&&env.LEGAL_CONTRACT_TERMS_DE?.trim()&&env.LEGAL_CONTRACT_TERMS_EN?.trim())
   &&Boolean(number)
   &&Boolean(env.LEGAL_SMTP_HOST?.trim())&&Number.isInteger(port)&&port>0&&port<=65535
-  &&z.string().email().safeParse(env.LEGAL_SMTP_FROM).success
-  &&(["127.0.0.1","localhost","::1"].includes(env.LEGAL_SMTP_HOST||"") || Boolean(env.LEGAL_SMTP_USER&&env.LEGAL_SMTP_PASSWORD));
+  &&((["127.0.0.1","localhost","::1"].includes(env.LEGAL_SMTP_HOST||"")&&env.LEGAL_LOCAL_SMTP_TEST==="true") || Boolean(env.LEGAL_SMTP_USER&&env.LEGAL_SMTP_PASSWORD));
 }

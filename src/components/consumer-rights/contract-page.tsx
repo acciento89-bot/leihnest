@@ -2,9 +2,9 @@ import Link from "next/link";
 import { MarketingHeader,MarketingFooter } from "@/components/site/marketing-shell";
 import { legalCheckoutReady, verifiedBusinessPhone } from "@/features/consumer-rights/model";
 export function ContractPage({locale}:{locale:"de"|"en"}){
- const en=locale==="en", phone=verifiedBusinessPhone(), enabled=legalCheckoutReady();
+ const en=locale==="en", phone=verifiedBusinessPhone(), enabled=legalCheckoutReady(), reviewedTerms=en?process.env.LEGAL_CONTRACT_TERMS_EN:process.env.LEGAL_CONTRACT_TERMS_DE;
  return <div className="material-document"><MarketingHeader locale={locale}/><main className="mx-auto max-w-3xl px-6 py-10 space-y-7" lang={locale}>
- <h1 className="text-4xl font-bold">{en?"Information before concluding a contract":"Informationen vor Vertragsschluss"}</h1>
+ <h1 className="text-4xl font-bold">{en?"Information before concluding a contract":"Informationen vor Vertragsschluss"}</h1>{enabled&&reviewedTerms&&<section><h2 className="text-2xl font-bold">{en?"Reviewed contract information":"Geprüfte Vertragsinformationen"}</h2><pre className="whitespace-pre-wrap break-words rounded bg-white p-4">{reviewedTerms}</pre></section>}
  <section className="space-y-3"><h2 className="text-2xl font-bold">{en?"Provider and contact":"Anbieter und Kontakt"}</h2>
  <p>Piotr Kaminski – Kamilunavo<br/>Otto-Braun-Straße 14<br/>40595 Düsseldorf, {en?"Germany":"Deutschland"}<br/>
  E-Mail: <a className="underline" href="mailto:contact@kamilunavo.com">contact@kamilunavo.com</a>{phone&&<><br/>{en?"Phone":"Telefon"}: {phone}</>}</p>

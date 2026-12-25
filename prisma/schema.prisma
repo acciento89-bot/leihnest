@@ -210,6 +210,8 @@ model GroupSubscription {
   currentPeriodEnd     DateTime?
   cancelAtPeriodEnd    Boolean          @default(false)
   stripeUpdatedAt      DateTime?
+  consumerConsentId String?
+  consumerMailConfirmedAt DateTime?
   createdAt            DateTime         @default(now())
   updatedAt            DateTime         @updatedAt
   group                Group            @relation(fields: [groupId], references: [id], onDelete: Cascade)
@@ -240,8 +242,48 @@ model ConsumerRightsRequest {
   nextAttemptAt DateTime?
   processedAt   DateTime?
   operatorNote  String?
+  verifiedContractReference String?
+  actualTerminationDate String?
+  resolutionReceipt String?
 
   @@index([processedAt, createdAt])
   @@index([emailSentAt, nextAttemptAt])
   @@index([email, createdAt])
+}
+
+model ConsumerMailDelivery {
+  id            String   @id
+  reference     String
+  kind          String
+  recipient     String?
+  locale        String
+  subject       String
+  body          String
+  createdAt     DateTime @default(now())
+  sentAt        DateTime?
+  attempts      Int      @default(0)
+  nextAttemptAt DateTime @default(now())
+  leaseToken    String?
+  leaseUntil    DateTime?
+  @@index([sentAt,nextAttemptAt])
+  @@index([reference])
+}
+
+model CheckoutConsent {
+  id                  String   @id
+  groupId             String
+  userId              String
+  email               String
+  locale              String
+  interval            String
+  termsVersion        String
+  snapshot            String
+  createdAt           DateTime @default(now())
+  stripeSessionId     String?  @unique
+  stripeSubscriptionId String?
+  confirmedAt         DateTime?
+  confirmedPriceMinor Int?
+  currency            String?
+  confirmation        String?
+  @@index([groupId,createdAt])
 }

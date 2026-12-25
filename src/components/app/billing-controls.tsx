@@ -10,6 +10,7 @@ type Snapshot={
   currentPeriodEnd:string|null;
   cancelAtPeriodEnd:boolean;
   plus:boolean;
+  awaitingConfirmation?:boolean;
 };
 
 const copy={
@@ -36,13 +37,14 @@ async function open(url:string,body?:unknown){
   window.location.assign(payload.url);
 }
 
-export function BillingControls({locale,canManage,snapshot,billingState,checkoutReady=false}:{locale:WorkspaceLocale;canManage:boolean;snapshot:Snapshot|null;billingState?:string;checkoutReady?:boolean}){
-  const t=copy[locale];const [interval,setInterval]=useState<"month"|"year">("year");const [busy,setBusy]=useState(false);const [error,setError]=useState("");
+export function BillingControls({locale,canManage,snapshot,billingState,checkoutReady=false,yearlyReady=false,termsVersion="",terms=""}:{locale:WorkspaceLocale;canManage:boolean;snapshot:Snapshot|null;billingState?:string;checkoutReady?:boolean;yearlyReady?:boolean;termsVersion?:string;terms?:string}){
+  const t=copy[locale];const [interval,setInterval]=useState<"month"|"year">("month");const [busy,setBusy]=useState(false);const [error,setError]=useState("");
   const plus=Boolean(snapshot?.plus);
+  const [acceptedTerms,setAcceptedTerms]=useState(false),[earlyStart,setEarlyStart]=useState(false),[acknowledgedPayment,setAcknowledgedPayment]=useState(false);
   async function run(action:"checkout"|"portal"){
     setBusy(true);setError("");
     try{
-      if(action==="checkout")await open("/api/billing/checkout",{interval});
+      if(action==="checkout")await open("/api/billing/checkout",{interval,consent:{locale,acceptedTerms,earlyStart,acknowledgedPayment,termsVersion}});
       else await open("/api/billing/portal");
     }catch{setError(t.error);setBusy(false);}
   }
@@ -52,10 +54,16 @@ export function BillingControls({locale,canManage,snapshot,billingState,checkout
     {billingState==="confirming"&&<p className="ws-note">{locale==="de"?"Zahlung wird bestätigt. Plus wird nach dem Stripe-Webhook aktiviert.":"Payment is being confirmed. Plus activates after the Stripe webhook."}</p>}
     {billingState==="cancelled"&&<p className="ws-note">{locale==="de"?"Der Bezahlvorgang wurde abgebrochen.":"Checkout was cancelled."}</p>}
     {plus&&date&&<p className="ws-billing-date"><strong>{snapshot?.cancelAtPeriodEnd?t.ends:t.renewal}:</strong> {date}</p>}
-    {canManage?plus?<button className="ws-button" type="button" disabled={busy} onClick={()=>void run("portal")}>{busy?t.working:t.manage}</button>:<div className="ws-billing-upgrade">
+    {snapshot?.awaitingConfirmation&&<p className="ws-note">{locale==="de"?"Die Vertragsbestätigung wird verarbeitet; Plus startet erst nach der Bestätigung.":"The contract confirmation is being processed; Plus starts after confirmation."}</p>}
+    {canManage?(plus||snapshot?.awaitingConfirmation)?<button className="ws-button" type="button" disabled={busy} onClick={()=>void run("portal")}>{busy?t.working:t.manage}</button>:<div className="ws-billing-upgrade">
       <label><input type="radio" name="billing-interval" checked={interval==="month"} onChange={()=>setInterval("month")}/><span>{t.monthly}</span></label>
-      <label><input type="radio" name="billing-interval" checked={interval==="year"} onChange={()=>setInterval("year")}/><span>{t.yearly}</span></label>
-      <p className="ws-note">{locale==="de"?"Bitte Vertragsinformationen und Widerrufsbelehrung vor dem Kauf lesen.":"Read the contract and withdrawal information before purchasing."}</p>{!checkoutReady&&<p className="ws-note">{locale==="de"?"Neue Plus-Abschlüsse sind derzeit nicht verfügbar. Bestehende Abos bleiben unberührt.":"New Plus subscriptions are currently unavailable. Existing subscriptions are unaffected."}</p>}<button className="ws-button" type="button" disabled={busy||!checkoutReady} onClick={()=>void run("checkout")}>{busy?t.working:t.upgrade}</button>
+      <label><input type="radio" name="billing-interval" disabled={!yearlyReady} checked={interval==="year"} onChange={()=>setInterval("year")}/><span>{t.yearly}</span></label>
+      <p className="ws-note">{locale==="de"?"Bitte Vertragsinformationen und Widerrufsbelehrung vor dem Kauf lesen.":"Read the contract and withdrawal information before purchasing."}</p>{!checkoutReady&&<p className="ws-note">{locale==="de"?"Neue Plus-Abschlüsse sind derzeit nicht verfügbar. Bestehende Abos bleiben unberührt.":"New Plus subscriptions are currently unavailable. Existing subscriptions are unaffected."}</p>}{!yearlyReady&&<p className="ws-note">{locale==="de"?"Neue Jahresabschlüsse sind bis zur Überprüfung der Verlängerungsbedingungen gesperrt.":"New annual subscriptions are blocked pending renewal-term review."}</p>}
+      {checkoutReady&&<div className="grid gap-3"><pre className="max-w-full whitespace-pre-wrap break-words rounded bg-white p-3 text-sm">{terms}</pre>
+      <label><input type="checkbox" checked={acceptedTerms} onChange={event=>setAcceptedTerms(event.target.checked)}/>{locale==="de"?"Ich habe die Vertragsinformationen und Widerrufsbelehrung zur Kenntnis genommen und akzeptiere die Vertragsbedingungen.":"I have reviewed the contract information and withdrawal instructions and accept the terms."}</label>
+      <label><input type="checkbox" checked={earlyStart} onChange={event=>setEarlyStart(event.target.checked)}/>{locale==="de"?"Ich verlange ausdrücklich, dass die Dienstleistung vor Ablauf der Widerrufsfrist beginnt.":"I expressly request that the service starts before my withdrawal period expires."}</label>
+      <label><input type="checkbox" checked={acknowledgedPayment} onChange={event=>setAcknowledgedPayment(event.target.checked)}/>{locale==="de"?"Bei Widerruf kann ich für bereits erbrachte Leistungen anteilig zahlungspflichtig sein, soweit gesetzlich erforderlich. Mein gesetzliches Widerrufsrecht bleibt unberührt.":"If I withdraw I may owe a proportionate amount for services already performed where legally required. My statutory withdrawal right remains unaffected."}</label></div>}
+      <button className="ws-button" type="button" disabled={busy||!checkoutReady||!acceptedTerms||!earlyStart||!acknowledgedPayment||(interval==="year"&&!yearlyReady)} onClick={()=>void run("checkout")}>{busy?t.working:t.upgrade}</button>
     </div>:<p className="ws-note">{t.owner}</p>}
     <nav className="mt-4 flex flex-wrap gap-3 underline"><ConsumerRightsLinks locale={locale}/></nav>{error&&<p className="ws-feedback ws-error" role="alert">{error}</p>}
   </section>;

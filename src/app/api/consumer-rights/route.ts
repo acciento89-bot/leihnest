@@ -1,3 +1,4 @@
+import { canonicalRecipient,requestFingerprint,hmacSecret } from "@/features/consumer-rights/hardening";
 import { ZodError } from "zod";
 import { persistConsumerRequest,deliverConsumerReceipt } from "@/features/consumer-rights/service";
 import { consumerRequestAllowed } from "@/features/consumer-rights/limit";
@@ -19,13 +20,14 @@ export async function POST(request:Request){
   const data=JSON.parse(text);
   // Repeated clicks use an idempotency identifier. Rate limit only repeated attempts per
   // submitted address and origin; stored receipts are not lost on delivery failure.
-  const email=typeof data?.email==="string"?data.email.trim().toLowerCase().slice(0,254):"invalid";
-  if(!consumerRequestAllowed(email))return Response.json({error:"RATE_LIMIT"},{status:429});
+  const email=canonicalRecipient(typeof data?.email==="string"?data.email:"").toLowerCase();
+  const rateKey=requestFingerprint("consumer-rate",email,hmacSecret());
+  if(!consumerRequestAllowed(rateKey))return Response.json({error:"RATE_LIMIT"},{status:429});
   const entry=await persistConsumerRequest(data);
   const emailSent=await deliverConsumerReceipt(entry.id);
   return Response.json({id:entry.id,receivedAt:entry.createdAt.toISOString(),receipt:entry.receipt,emailSent},{status:201,headers:{"Cache-Control":"no-store"}});
  }catch(error){
-  if(error instanceof ZodError||error instanceof SyntaxError)return Response.json({error:"INVALID_REQUEST"},{status:400});
+  if(error instanceof ZodError||error instanceof SyntaxError||(error instanceof Error&&error.message==="INVALID_EMAIL"))return Response.json({error:"INVALID_REQUEST"},{status:400});
   if(error instanceof Error&&error.message==="REQUEST_ID_CONFLICT")return Response.json({error:"REQUEST_ID_CONFLICT"},{status:409});
   return Response.json({error:"TEMPORARY_FAILURE"},{status:503});
  }

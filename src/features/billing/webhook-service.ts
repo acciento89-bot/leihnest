@@ -1,3 +1,4 @@
+import { persistContractConfirmation } from "@/features/consumer-rights/contract-confirmation";
 import type Stripe from "stripe";
 import { db } from "@/lib/db";
 import { getStripe } from "./stripe";
@@ -82,6 +83,7 @@ export async function applyStripeEvent(event:Stripe.Event){
       if(subscription)await syncSubscription(tx as typeof db,subscription,event.created);
       if(event.type==="checkout.session.completed"){
         const session=event.data.object as Stripe.Checkout.Session;
+        await persistContractConfirmation(tx as typeof db,session,event.created);
         const groupId=session.metadata?.groupId;
         const customerId=stringId(session.customer);
         const subscriptionId=stringId(session.subscription);
