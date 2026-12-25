@@ -18,6 +18,6 @@ describe("release media and billing configuration",()=>{
       expect(privacy).toContain(term);
     }
     expect(privacy).toContain("keine vollständigen Zahlungskartendaten");
-    expect(privacy).toContain("19. September 2026");
+    expect(privacy).toContain("25. Dezember 2026");
   });
 });

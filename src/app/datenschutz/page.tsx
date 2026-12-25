@@ -1,3 +1,5 @@
+import { MarketingHeader, MarketingFooter } from "@/components/site/marketing-shell";
+import { BUSINESS_CONTACT_PHONE } from "@/lib/business-contact";
 import Link from "next/link";
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
@@ -6,7 +8,7 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
 
 export default function Datenschutz() {
   return (
-    <main className="mx-auto max-w-3xl px-6 py-16">
+    <div className="material-document"><MarketingHeader locale="de"/><main className="mx-auto max-w-3xl px-6 py-16">
       <Link href="/" className="text-sm font-semibold text-[var(--brand)]">← Zurück zu LeihNest</Link>
       <p className="mt-10 text-sm font-semibold uppercase tracking-[0.18em] text-[var(--brand)]">Datenschutz</p>
       <h1 className="mt-3 text-4xl font-bold">Datenschutzerklärung</h1>
@@ -14,7 +16,7 @@ export default function Datenschutz() {
 
       <div className="mt-10 space-y-10 leading-7 text-[var(--muted)]">
         <Section title="1. Verantwortlicher">
-          <p><strong className="text-[var(--foreground)]">Piotr Kaminski – Kamilunavo</strong><br />Otto-Braun-Straße 14<br />40595 Düsseldorf<br />Deutschland<br />E-Mail: <a className="text-[var(--brand-dark)] underline" href="mailto:contact@kamilunavo.com">contact@kamilunavo.com</a><br />Kontaktformular: <Link className="text-[var(--brand-dark)] underline" href="/kontakt">leihnest.de/kontakt</Link></p>
+          <p><strong className="text-[var(--foreground)]">Piotr Kaminski – Kamilunavo</strong><br />Otto-Braun-Straße 14<br />40595 Düsseldorf<br />Deutschland<br />E-Mail: <a className="text-[var(--brand-dark)] underline" href="mailto:contact@kamilunavo.com">contact@kamilunavo.com</a><br />Telefon: <a href={BUSINESS_CONTACT_PHONE.href}>{BUSINESS_CONTACT_PHONE.display}</a><br />Kontaktformular: <Link className="text-[var(--brand-dark)] underline" href="/kontakt">leihnest.de/kontakt</Link></p>
         </Section>
 
         <Section title="2. Zweck und Umfang von LeihNest">
@@ -57,6 +59,14 @@ export default function Datenschutz() {
           <p>Das Kontaktformular auf LeihNest übermittelt die eingegebenen Daten nicht an einen LeihNest-Formularserver. Es bereitet lokal im Browser eine E-Mail an Kamilunavo vor. Eine Verarbeitung durch Kamilunavo erfolgt erst, wenn diese E-Mail tatsächlich versendet wird.</p>
         </Section>
 
+        <Section title="10a. Telefonischer Kontakt mit KI-Assistenz (sipgate sona)">
+          <p>Für eingehende Anrufe unter unserer Geschäftsnummer setzen wir den KI-Telefonassistenten sipgate sona ein. Er nimmt Anrufe entgegen, erfasst Anliegen und kann sie zur weiteren Bearbeitung und Rückmeldung zusammenfassen. Dabei werden, soweit übermittelt, Anrufnummer und Verbindungsdaten (Datum, Uhrzeit, Dauer), Gesprächsinhalte, im Gespräch genannte Kontaktangaben sowie Transkripte und Zusammenfassungen verarbeitet.</p>
+<p>Wir sind Verantwortlicher; sipgate GmbH, Gladbacher Straße 74, 40219 Düsseldorf, verarbeitet die Gesprächsdaten als Auftragsverarbeiter gemäß Art. 28 DSGVO. Rechtsgrundlagen sind Art. 6 Abs. 1 lit. b DSGVO bei vertraglichen oder vorvertraglichen Anfragen und lit. f bei sonstigen Anliegen (berechtigtes Interesse an erreichbarem, geordnetem Support), soweit gesetzliche Pflichten greifen lit. c. Laut Anbieter erfolgt die Gesprächsverarbeitung in der EU; je nach Funktionen und Einstellungen können Unterauftragnehmer beteiligt sein. Weitere Informationen: <a href="https://sona.sipgate.de/dsgvo-ki-telefonie/">Datenschutz bei sona</a> und <a href="https://sona.sipgate.de/unterauftragnehmer/">Unterauftragnehmer</a>.</p>
+<p>Die Daten werden so lange verarbeitet, wie es für die Bearbeitung des Anliegens, gesetzliche Nachweispflichten oder Rechtsansprüche erforderlich ist. Anrufdaten werden regelmäßig (in der Regel wöchentlich) gesichtet; nicht mehr erforderliche Daten werden gelöscht. Du kannst uns alternativ direkt schriftlich ohne KI-Telefonie per E-Mail an <a href="mailto:contact@kamilunavo.com">contact@kamilunavo.com</a> oder über unser Kontaktformular erreichen. Bitte nenne im Gespräch keine Passwörter, Zahlungsdaten oder unnötigen sensiblen Angaben.</p>
+          <div lang="en"><h3>Telephone contact with AI assistance</h3><p>For incoming calls to our business number, we use the AI phone assistant sipgate sona. It handles incoming calls, captures enquiries and may summarize them for follow-up. Where provided, caller number and connection details (date, time, duration), call content, contact information given during the call, transcripts and summaries are processed.</p>
+<p>We are the controller; sipgate GmbH, Gladbacher Straße 74, 40219 Düsseldorf, Germany, processes call data as our processor under Article 28 GDPR. Legal bases are Article 6(1)(b) GDPR for contractual or pre-contractual enquiries and Article 6(1)(f) for other enquiries (legitimate interest in accessible and organized support), or Article 6(1)(c) where legal obligations apply. The provider states that call processing takes place in the EU; subprocessors may be involved depending on functions and settings. See <a href="https://sona.sipgate.de/dsgvo-ki-telefonie/">sona privacy information</a> and <a href="https://sona.sipgate.de/unterauftragnehmer/">subprocessors</a>.</p>
+<p>Data are processed for as long as needed for the enquiry, statutory recordkeeping or legal claims. Call data are reviewed regularly (normally weekly); data that are no longer required are deleted. You can instead contact us directly in writing without AI telephony via <a href="mailto:contact@kamilunavo.com">contact@kamilunavo.com</a> or our contact form. Please do not disclose passwords, payment details or unnecessary sensitive information during calls.</p></div>
+        </Section>
         <Section title="11. Analyse, Werbung und Profiling">
           <p>LeihNest setzt derzeit keine eigenen Werbedienste, kein Google Analytics, keinen Meta Pixel und kein Werbeprofiling ein. Die innerhalb von Plus angezeigten Gruppenstatistiken werden aus den vorhandenen LeihNest-Reservierungsdaten der jeweiligen Gruppe berechnet und nicht für Werbung oder gruppenübergreifendes Profiling verwendet.</p>
         </Section>
@@ -82,7 +92,7 @@ export default function Datenschutz() {
         <Link href="/impressum">Impressum</Link>
         <Link href="/kontakt">Kontakt</Link>
       </nav>
-      <p className="mt-6 text-sm text-[var(--muted)]">Stand: 19. September 2026</p>
-    </main>
+      <p className="mt-6 text-sm text-[var(--muted)]">Stand: 25. Dezember 2026</p>
+    </main><MarketingFooter locale="de"/></div>
   );
 }

@@ -9,8 +9,8 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: 
 describe("approved reference presentation", () => {
   it("renders the approved headline and reference hero as real components", () => {
     const html=renderToStaticMarkup(<Home/>);
-    expect(html).toContain("Gute Dinge.");
-    expect(html).toContain("Teilt man.");
+    expect(html).toContain("Euer Bestand.");
+    expect(html).toContain("Euer LeihNest.");
     expect(html).toContain('class="lh-home"');
     expect(html).toContain("/images/leihnest-home/");
     expect(html).not.toContain('data-visual-style="duotone-real-object"');
@@ -23,10 +23,10 @@ describe("approved reference presentation", () => {
   it("provides a corresponding fully English design", () => {
     const html=renderToStaticMarkup(<EnglishHome/>);
     expect(html).toContain('class="lh-home"');
-    expect(html).toContain("Good things.");
-    expect(html).toContain("Better shared.");
+    expect(html).toContain("Your collection.");
+    expect(html).toContain("Your LeihNest.");
     expect(html).toContain("Example preview");
-    expect(html).not.toContain("Gute Dinge");
+    expect(html).not.toContain("Euer Bestand");
   });
   it("implements the split login layout and preserves a safe invitation destination", async () => {
     const html=renderToStaticMarkup(await Login({searchParams:Promise.resolve({next:"/invite/example",lang:"de"})}));

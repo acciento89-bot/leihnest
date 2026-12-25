@@ -19,6 +19,7 @@ export function InventoryPreview({ locale }: { locale: HomeLocale }) {
   );
 
   return <section className="lh-preview" aria-label={t.demo}>
+    <div className="lh-preview-caption"><strong>LeihNest</strong><span>{locale === "de" ? "Beispielansicht: Vereinsgemeinschaft" : "Example preview: community club"}</span></div>
     <aside className="lh-preview-sidebar">
       <div className="lh-mini-brand">
         {/* The local image is a decorative mark, not a second navigation link. */}
