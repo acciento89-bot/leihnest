@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check real compiled, anonymous loopback HTTP HTML. Never sends a POST or contacts production."""
 import argparse
+import email.message
 import html.parser
 import re
 import sys
@@ -41,12 +42,20 @@ class Metadata(html.parser.HTMLParser):
         super().__init__(convert_charrefs=True)
         self.titles = []
         self.title = None
+        self.title_head = False
         self.links = []
         self.meta = []
         self.in_head = False
         self.svg_depth = 0
+        self.inert = []
 
     def handle_starttag(self, tag, attrs):
+        if self.inert:
+            if self.inert[-1] == 'template' and tag in ('template','noscript','textarea'):
+                self.inert.append(tag)
+            return
+        if tag in ('template','noscript','textarea'):
+            self.inert.append(tag); return
         if tag == 'svg': self.svg_depth += 1
         if self.svg_depth: return
         if tag == 'head': self.in_head = True
@@ -54,23 +63,26 @@ class Metadata(html.parser.HTMLParser):
             record = dict(attrs)
             need(len(record) == len(attrs), 'duplicate metadata attribute')
             if tag == 'title':
-                need(self.title is None, 'nested title'); self.title = []
+                need(self.title is None, 'nested title'); self.title = []; self.title_head = self.in_head
             elif tag == 'link': self.links.append((record, self.in_head))
             else: self.meta.append((record, self.in_head))
 
     def handle_startendtag(self, tag, attrs):
         self.handle_starttag(tag, attrs)
-        if tag == 'svg': self.handle_endtag(tag)
+        if tag == 'svg' and not self.inert: self.handle_endtag(tag)
 
     def handle_data(self, data):
-        if self.title is not None: self.title.append(data)
+        if self.title is not None and not self.inert and not self.svg_depth: self.title.append(data)
 
     def handle_endtag(self, tag):
+        if self.inert:
+            if tag == self.inert[-1]: self.inert.pop()
+            return
         if tag == 'svg' and self.svg_depth: self.svg_depth -= 1; return
         if self.svg_depth: return
         if tag == 'head': self.in_head = False
         if tag == 'title' and self.title is not None:
-            self.titles.append(''.join(self.title)); self.title = None
+            self.titles.append((''.join(self.title),self.title_head)); self.title = None
 
     def content(self, key, attr='name', head=False):
         matches = [(r.get('content'), h) for r, h in self.meta if r.get(attr) == key]
@@ -83,7 +95,7 @@ def root_equivalent(value):
 
 def validate(path, raw, head_required=True):
     title, alternate = ROUTES[path]; m = Metadata(); m.feed(raw); m.close()
-    need(m.titles == [title+' | LeihNest'], 'unexpected or duplicate title')
+    need(len(m.titles)==1 and m.titles[0][0]==title+' | LeihNest' and (not head_required or m.titles[0][1]), 'unexpected, duplicate or misplaced title')
     canonical = [(r.get('href'), h) for r, h in m.links if 'canonical' in (r.get('rel') or '').lower().split()]
     need(len(canonical) == 1 and root_equivalent(canonical[0][0]) == BASE+path and (not head_required or canonical[0][1]), 'wrong/duplicate canonical')
     alternates = [(r.get('hreflang'), r.get('href'), h) for r, h in m.links if 'alternate' in (r.get('rel') or '').lower().split() and 'hreflang' in r]
@@ -118,6 +130,9 @@ def get(origin,path,useragent):
         need(len(data)<=LIMIT,'HTML body exceeds bound')
         return data.decode('utf-8'), response.headers
 
+def has_noindex_header(headers):
+    return any('noindex' in value.lower() for value in (headers.get_all('X-Robots-Tag',[]) or []))
+
 def check(origin):
     check_origin(origin)
     # HTML-limited crawler must see metadata in <head>; Googlebot may receive
@@ -136,7 +151,7 @@ def check(origin):
             try:
                 raw,headers=get(origin,path,agent)
                 need('text/html' in headers.get('Content-Type','').lower(),'wrong content type')
-                need('noindex' not in headers.get('X-Robots-Tag','').lower(),'public route noindex header')
+                need(not has_noindex_header(headers),'public route noindex header')
                 title,desc=validate(path,raw,head)
                 need(title not in titles and desc not in descriptions,'duplicate title/description across routes')
                 titles.add(title); descriptions.add(desc)
@@ -149,7 +164,7 @@ def check(origin):
     need('Sitemap: '+BASE+'/sitemap.xml' in robots,'robots sitemap missing')
     for path in ('/login','/register','/bildnachweise'):
         raw,headers=get(origin,path,'Twitterbot/1.0'); m=Metadata();m.feed(raw);m.close()
-        need('noindex' in headers.get('X-Robots-Tag','').lower() or any('noindex' in (r.get('content') or '').lower() for r,_ in m.meta if (r.get('name') or '').lower()=='robots'),path+' noindex missing')
+        need(has_noindex_header(headers) or any('noindex' in (r.get('content') or '').lower() for r,_ in m.meta if (r.get('name') or '').lower()=='robots'),path+' noindex missing')
     print('sitemap 13/13, robots sitemap and private/noindex utility pages 3/3 PASS')
 
 
@@ -172,6 +187,20 @@ class OfflineParser(unittest.TestCase):
     def test_body_canonical_limited_bot(self):self.reject('/kontakt',lambda s:re.sub(r'<link rel="canonical"[^>]+>','',s).replace('<body>','<body><link rel="canonical" href="https://leihnest.de/kontakt">'))
     def test_root_equivalent(self):validate("/",fixture("/").replace(f'href="{BASE}/"', f'href="{BASE}"'))
     def test_svg_title_not_document_title(self):validate("/kontakt",fixture("/kontakt").replace("<body>","<body><svg><title>Icon</title></svg>"))
+    def test_body_title_limited_bot(self):self.reject('/kontakt',lambda s:re.sub(r'<title>.*?</title>','',s).replace('<body>','<body><title>Kontakt und Hilfe | LeihNest</title>'))
+    def test_inert_elements_not_metadata(self):
+        for tag in ('template','noscript','textarea'):
+            raw=fixture('/kontakt');inert=re.search(r'<head>(.*?)</head>',raw).group(1)
+            with self.subTest(tag=tag),self.assertRaises(Refuse):validate('/kontakt',f'<html><head></head><body><{tag}>{inert}</{tag}></body></html>',False)
+    def test_inert_duplicate_ignored(self):
+        raw=fixture('/kontakt');inert=re.search(r'<head>(.*?)</head>',raw).group(1)
+        validate('/kontakt',raw.replace('<body>',f'<body><template><template>{inert}</template><noscript>{inert}</noscript><textarea>{inert}</textarea></template>'),False)
+    def test_repeated_robots_headers(self):
+        headers=email.message.Message();headers['X-Robots-Tag']='index, follow';headers['X-Robots-Tag']='googlebot: noindex'
+        self.assertTrue(has_noindex_header(headers))
+    def test_googlebot_streamed_active_metadata(self):
+        raw=fixture('/kontakt');active=re.search(r'<head>(.*?)</head>',raw).group(1)
+        validate('/kontakt',f'<html><head></head><body>{active}</body></html>',False)
     def test_external_refused(self):
         for origin in ('https://leihnest.de','http://localhost:3000','http://127.0.0.1:31873@evil.invalid','http://127.0.0.1:31873/path'):
             with self.assertRaises(Refuse):check_origin(origin)
