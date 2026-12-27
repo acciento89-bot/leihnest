@@ -1,13 +1,16 @@
 import {ConsumerRightsLinks} from "@/components/consumer-rights/links";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketingFooter, MarketingHeader } from "@/components/site/marketing-shell";
 
-export const metadata: Metadata = {
-  title: "Preise",
-  description: "LeihNest Free kostenlos nutzen oder die ganze Gruppe mit LeihNest Plus erweitern.",
-  alternates: { canonical: "/preise", languages: { "de-DE": "/preise", en: "/en/pricing" } },
-};
+
+import { publicMetadata } from "@/lib/public-metadata";
+
+export const metadata = publicMetadata(
+  "/preise",
+  "Preise für Gruppen: Free und Plus",
+  "Vergleicht LeihNest Free und Plus für eure Gruppe. Startet dauerhaft kostenlos und erweitert den Funktionsumfang optional mit Plus.",
+  "/en/pricing"
+);
 
 const common = ["Private Gruppe und Mitglieder", "Inventar, Reservierungen und Rückgaben", "Profilbild und Gruppenbild", "Keine Werbung"] as const;
 

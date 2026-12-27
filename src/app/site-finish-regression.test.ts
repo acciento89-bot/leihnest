@@ -22,7 +22,7 @@ describe("finished LeihNest public website", () => {
   });
   it("keeps the canonical and alternate-language metadata",()=>{
     expect(englishMetadata.alternates).toEqual({canonical:"/en",languages:{"de-DE":"/",en:"/en"}});
-    expect(englishMetadata.title).toBe("Share more. Organize less.");
+    expect(englishMetadata.title).toBe("Shared inventory and loan management");
   });
   it("keeps the English locale and safe invitation destination through auth navigation",async()=>{
     const en=renderToStaticMarkup(React.createElement(EnglishHome));

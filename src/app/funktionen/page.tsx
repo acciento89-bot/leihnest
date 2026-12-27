@@ -1,12 +1,15 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketingFooter, MarketingHeader } from "@/components/site/marketing-shell";
 
-export const metadata: Metadata = {
-  title: "Funktionen",
-  description: "Inventar, Reservierungen und Rückgaben mit LeihNest gemeinsam organisieren.",
-  alternates: { canonical: "/funktionen", languages: { "de-DE": "/funktionen", en: "/en/features" } },
-};
+
+import { publicMetadata } from "@/lib/public-metadata";
+
+export const metadata = publicMetadata(
+  "/funktionen",
+  "Inventar, Reservierungen und Rückgaben",
+  "Erfasst gemeinsame Gegenstände, prüft Reservierungen und dokumentiert Übergaben und Rückgaben in eurem privaten LeihNest-Gruppenbereich.",
+  "/en/features"
+);
 
 const features = [
   {

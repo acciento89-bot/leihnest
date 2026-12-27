@@ -1,13 +1,16 @@
 import {ConsumerRightsLinks} from "@/components/consumer-rights/links";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketingFooter, MarketingHeader } from "@/components/site/marketing-shell";
 
-export const metadata: Metadata = {
-  title: "Pricing",
-  description: "Use LeihNest Free or add LeihNest Plus for the whole group.",
-  alternates: { canonical: "/en/pricing", languages: { "de-DE": "/preise", en: "/en/pricing" } },
-};
+
+import { publicMetadata } from "@/lib/public-metadata";
+
+export const metadata = publicMetadata(
+  "/en/pricing",
+  "Group pricing: Free and Plus",
+  "Compare LeihNest Free and Plus for your group. Stay on the free plan or add optional Plus features when your group needs more.",
+  "/preise"
+);
 
 const common = ["Private group and members", "Inventory, reservations and returns", "Profile and group images", "No advertising"] as const;
 
