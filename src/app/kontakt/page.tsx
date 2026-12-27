@@ -3,6 +3,14 @@ import { BUSINESS_CONTACT_PHONE } from "@/lib/business-contact";
 import Link from "next/link";
 import { ContactForm } from "@/components/site/contact-form";
 
+import { publicMetadata } from "@/lib/public-metadata";
+
+export const metadata = publicMetadata(
+  "/kontakt",
+  "Kontakt und Hilfe",
+  "Fragen zu LeihNest, deinem Konto oder Datenschutz? Hier findest du die Kontaktmöglichkeiten von Kamilunavo und das Kontaktformular."
+);
+
 export default function Kontakt() {
   return (
     <div className="material-document"><MarketingHeader locale="de"/><main className="mx-auto max-w-3xl px-6 py-16">

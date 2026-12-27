@@ -2,6 +2,14 @@ import { MarketingHeader, MarketingFooter } from "@/components/site/marketing-sh
 import { BUSINESS_CONTACT_PHONE } from "@/lib/business-contact";
 import Link from "next/link";
 
+import { publicMetadata } from "@/lib/public-metadata";
+
+export const metadata = publicMetadata(
+  "/datenschutz",
+  "Datenschutzerklärung",
+  "Informationen zur Verarbeitung personenbezogener Daten bei LeihNest, zur Kontaktaufnahme, zu Vertragserklärungen und deinen Datenschutzrechten."
+);
+
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <section><h2 className="text-xl font-bold text-[var(--foreground)]">{title}</h2><div className="mt-3 space-y-3">{children}</div></section>
 );

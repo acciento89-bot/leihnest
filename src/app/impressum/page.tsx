@@ -2,6 +2,14 @@ import { MarketingHeader, MarketingFooter } from "@/components/site/marketing-sh
 import { BUSINESS_CONTACT_PHONE } from "@/lib/business-contact";
 import Link from "next/link";
 
+import { publicMetadata } from "@/lib/public-metadata";
+
+export const metadata = publicMetadata(
+  "/impressum",
+  "Impressum",
+  "Rechtliche Anbieterangaben zu LeihNest mit Kontaktdaten und Informationen zum verantwortlichen Diensteanbieter Kamilunavo."
+);
+
 export default function Impressum() {
   return (
     <div className="material-document"><MarketingHeader locale="de"/><main className="mx-auto max-w-3xl px-6 py-16">

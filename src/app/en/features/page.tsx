@@ -1,12 +1,15 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketingFooter, MarketingHeader } from "@/components/site/marketing-shell";
 
-export const metadata: Metadata = {
-  title: "Features",
-  description: "Organise shared inventory, reservations and returns with LeihNest.",
-  alternates: { canonical: "/en/features", languages: { "de-DE": "/funktionen", en: "/en/features" } },
-};
+
+import { publicMetadata } from "@/lib/public-metadata";
+
+export const metadata = publicMetadata(
+  "/en/features",
+  "Inventory, reservations and returns",
+  "Explore how LeihNest helps teams manage a private shared inventory, review reservations, record handovers and organise returns.",
+  "/funktionen"
+);
 
 const features = [
   {

@@ -47,6 +47,30 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
+      - name: Compiled public SEO metadata over loopback HTTP
+        timeout-minutes: 3
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+          HOSTNAME: "127.0.0.1"
+          PORT: "31873"
+        run: |
+          set -Eeuo pipefail
+          node --test scripts/qa-seo-title-resolver.test.mjs
+          python3 -I scripts/qa-public-seo-http.py --self-test
+          test -f .next/standalone/server.js
+          HOSTNAME=127.0.0.1 PORT=31873 node .next/standalone/server.js > "$RUNNER_TEMP/leihnest-seo-http.log" 2>&1 &
+          runner=$!
+          cleanup() {
+            kill "$runner" 2>/dev/null || true
+            for i in 1 2 3 4 5; do
+              kill -0 "$runner" 2>/dev/null || break
+              sleep 1
+            done
+            if kill -0 "$runner" 2>/dev/null; then kill -KILL "$runner" 2>/dev/null || true; fi
+            wait "$runner" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          timeout 110s python3 -I scripts/qa-public-seo-http.py --origin http://127.0.0.1:31873
       - run: cmp compose.portainer.yaml docker-compose.portainer.yml
       - run: docker compose -f compose.portainer.yaml config
       - run: docker build -t leihnest:ci .
