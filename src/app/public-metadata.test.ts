@@ -38,7 +38,7 @@ const cases: [string, { metadata?: Metadata }, string, string?][] = [
 describe("indexable LeihNest metadata", () => {
   it.each(cases)("provides useful self-canonical metadata for %s", (path, route, title, alternate) => {
     const m = route.metadata;
-    expect(m?.title).toBe(title);
+    expect(m?.title).toEqual(path === "/" ? { absolute: `${title} | LeihNest` } : title);
     expect(m?.description).toEqual(expect.any(String));
     expect(m!.description!.length).toBeGreaterThanOrEqual(60);
     expect(m!.description!.length).toBeLessThanOrEqual(170);
@@ -50,7 +50,7 @@ describe("indexable LeihNest metadata", () => {
   });
   it("covers exactly the 13 sitemap URLs with distinct titles and descriptions", () => {
     expect(sitemap().map(({ url }) => new URL(url).pathname).sort()).toEqual(cases.map(([path]) => path).sort());
-    expect(new Set(cases.map(([, r]) => r.metadata?.title)).size).toBe(cases.length);
+    expect(new Set(cases.map(([, r]) => typeof r.metadata?.title === "string" ? r.metadata.title : r.metadata?.title && "absolute" in r.metadata.title ? r.metadata.title.absolute : undefined)).size).toBe(cases.length);
     expect(new Set(cases.map(([, r]) => r.metadata?.description)).size).toBe(cases.length);
   });
   it("preserves noindex on login, registration and image credits", () => {

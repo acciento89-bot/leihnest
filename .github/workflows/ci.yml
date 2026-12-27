@@ -55,6 +55,7 @@ jobs:
           PORT: "31873"
         run: |
           set -Eeuo pipefail
+          node --test scripts/qa-seo-title-resolver.test.mjs
           python3 -I scripts/qa-public-seo-http.py --self-test
           test -f .next/standalone/server.js
           HOSTNAME=127.0.0.1 PORT=31873 node .next/standalone/server.js > "$RUNNER_TEMP/leihnest-seo-http.log" 2>&1 &

@@ -95,7 +95,11 @@ def root_equivalent(value):
 
 def validate(path, raw, head_required=True):
     title, alternate = ROUTES[path]; m = Metadata(); m.feed(raw); m.close()
-    need(len(m.titles)==1 and m.titles[0][0]==title+' | LeihNest' and (not head_required or m.titles[0][1]), 'unexpected, duplicate or misplaced title')
+    expected_title=title+' | LeihNest'
+    if not (len(m.titles)==1 and m.titles[0][0]==expected_title and (not head_required or m.titles[0][1])):
+        # Bounded public metadata only, never raw page HTML, env or user data.
+        observed=', '.join(f'head={head}, value={ascii(value[:160])}' for value,head in m.titles[:3])
+        raise Refuse(f'title count={len(m.titles)}, expected={ascii(expected_title)}, observed=[{observed}]')
     canonical = [(r.get('href'), h) for r, h in m.links if 'canonical' in (r.get('rel') or '').lower().split()]
     need(len(canonical) == 1 and root_equivalent(canonical[0][0]) == BASE+path and (not head_required or canonical[0][1]), 'wrong/duplicate canonical')
     alternates = [(r.get('hreflang'), r.get('href'), h) for r, h in m.links if 'alternate' in (r.get('rel') or '').lower().split() and 'hreflang' in r]
@@ -201,6 +205,10 @@ class OfflineParser(unittest.TestCase):
     def test_googlebot_streamed_active_metadata(self):
         raw=fixture('/kontakt');active=re.search(r'<head>(.*?)</head>',raw).group(1)
         validate('/kontakt',f'<html><head></head><body>{active}</body></html>',False)
+    def test_title_diagnostic_bounded(self):
+        raw=fixture('/kontakt').replace('Kontakt und Hilfe | LeihNest','x'*5000,1)
+        with self.assertRaises(Refuse) as e:validate('/kontakt',raw)
+        self.assertIn('title count=1',str(e.exception));self.assertIn('head=True',str(e.exception));self.assertLess(len(str(e.exception)),350)
     def test_external_refused(self):
         for origin in ('https://leihnest.de','http://localhost:3000','http://127.0.0.1:31873@evil.invalid','http://127.0.0.1:31873/path'):
             with self.assertRaises(Refuse):check_origin(origin)
